@@ -5,15 +5,69 @@
   if (window !== window.top || location.hostname !== 'discord.com') return
   const sheet = new CSSStyleSheet()
   sheet.replaceSync(`
+    /* --w es el ancho del cielo y --x --y el lugar del nucleo de la galaxia */
     [class*="characterBackground__"] {
-      background: #06040f url("__FONDO__") top right / cover no-repeat !important;
+      --w: max(100vw, 178vh);
+      --x: calc(100vw - 0.2 * var(--w));
+      --y: calc(0.152 * var(--w));
+      background: #06040f url("__FONDO__") top right / var(--w) auto no-repeat !important;
+      isolation: isolate;
     }
     /* en ventanas angostas la tarjeta taparia el nucleo y por eso se corre hacia la esquina */
     @media (max-width: 1400px) {
       [class*="characterBackground__"] {
+        --w: max(115vw, 205vh);
+        --x: calc(0.8 * var(--w));
+        --y: calc(0.152 * var(--w) - 11vh);
         background-position: left top -11vh !important;
-        background-size: max(115%, 205vh) auto !important;
       }
+    }
+    /* la galaxia va de frente en la imagen y aqui se inclina y gira sobre su nucleo */
+    [class*="characterBackground__"]::before {
+      content: "";
+      /* fijas para que lo que sobresale no cree barras de desplazamiento */
+      position: fixed;
+      z-index: -1;
+      left: var(--x);
+      top: var(--y);
+      width: calc(1.1 * var(--w));
+      height: calc(1.1 * var(--w));
+      background: url("__GALAXIA__") center / contain no-repeat;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      transform: translate(-50%, -50%) rotate(-24deg) scaleY(0.56) rotate(0deg);
+      will-change: transform;
+      animation: nocturne-giro 240s linear infinite;
+    }
+    [class*="characterBackground__"]::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(1.6px 1.6px at 6% 22%, #ffffff 40%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 13% 71%, #ffffff 40%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 21% 88%, #ffffff 40%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 33% 9%, #ffffff 40%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 58% 93%, #ffffff 40%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 71% 81%, #ffffff 40%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 88% 67%, #ffffff 40%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 94% 89%, #ffffff 40%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 45% 5%, #ffffff 40%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 9% 48%, #ffffff 40%, transparent 100%);
+      animation: nocturne-titilar 4s ease-in-out infinite alternate;
+    }
+    @keyframes nocturne-giro {
+      to { transform: translate(-50%, -50%) rotate(-24deg) scaleY(0.56) rotate(-360deg); }
+    }
+    @keyframes nocturne-titilar {
+      from { opacity: 0.2; }
+      to { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [class*="characterBackground__"]::before,
+      [class*="characterBackground__"]::after { animation: none; }
     }
     [class*="characterBackground__"] > img[class*="artwork__"] { display: none !important; }
     img[class*="logoWithText__"] {
