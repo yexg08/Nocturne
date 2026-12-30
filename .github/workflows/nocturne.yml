@@ -1,0 +1,82 @@
+# compilacion propia de Nocturne (archivo aparte para no chocar con los de RustCord)
+name: Nocturne
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "bucket/**"
+      - "docs/**"
+      - "server/**"
+      - "website/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Instalador de Windows
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # lo necesita BoringSSL (LLVM ya viene en la imagen de GitHub)
+      - name: Instalar NASM
+        run: |
+          choco install nasm --no-progress -y
+          "C:\Program Files\NASM" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Revisar Cargo.lock
+        run: cargo fetch --locked
+
+      - name: Compilar el instalador
+        shell: cmd
+        run: build-installer.cmd
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nocturne-windows-x64
+          path: |
+            dist/*.exe
+            dist/*.exe.sha256
+          if-no-files-found: error
+
+  pruebas:
+    name: Pruebas
+    runs-on: windows-2025
+    env:
+      # sin informacion de depuracion las pruebas compilan mas rapido
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instalar NASM
+        run: |
+          choco install nasm --no-progress -y
+          "C:\Program Files\NASM" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Probar
+        shell: cmd
+        run: |
+          cargo test --locked --workspace || exit /b 1
+          cargo test --locked -p egui-winit || exit /b 1
+          cargo test --locked -p egui --lib || exit /b 1
+          cargo test --locked -p eframe --lib || exit /b 1
