@@ -1,0 +1,51 @@
+# avisa cuando RustCord publica una version que Nocturne todavia no tiene
+name: Versiones de RustCord
+
+on:
+  schedule:
+    # todos los dias a las 8 17 de la mañana en Colombia
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  revisar:
+    name: Buscar version nueva
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Comparar y avisar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --repo VRonGitHub/RustCord --json tagName --jq .tagName)
+          # el nombre viene de otro repo asi que solo se acepta con forma de version
+          if [[ ! "$tag" =~ ^v[0-9]+(\.[0-9]+){1,3}$ ]]; then
+            echo "::error::etiqueta inesperada"
+            exit 1
+          fi
+          git fetch --no-tags https://github.com/VRonGitHub/RustCord.git "refs/tags/$tag"
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "Nocturne ya incluye $tag"
+            exit 0
+          fi
+          title="RustCord $tag disponible"
+          # (tambien cuentan los avisos cerrados para no repetirlos)
+          if [ "$(gh issue list --state all --limit 500 --json title --jq "map(select(.title == \"$title\")) | length")" != "0" ]; then
+            echo "ya hay un aviso de $tag"
+            exit 0
+          fi
+          printf '%s\n\n%s\n' \
+            "Novedades: https://github.com/VRonGitHub/RustCord/releases/tag/$tag" \
+            "Para traerla, pídele a Claude que mezcle la etiqueta \`$tag\` de \`upstream\` en \`main\`." \
+            > aviso.md
+          gh issue create --title "$title" --body-file aviso.md --assignee "$GITHUB_REPOSITORY_OWNER"
