@@ -261,10 +261,11 @@ const TEXT_SOFT: u32 = 0xb5bac1;
 const TEXT_MUTED: u32 = 0x949ba4;
 const TEXT_FAINT: u32 = 0x6d6f78;
 /// The logo's orange.
-const ORANGE: u32 = 0xf74c00;
-const ORANGE_LIGHT: u32 = 0xff7a33;
-const ORANGE_TOP: u32 = 0xff6a1f;
-const ORANGE_BOTTOM: u32 = 0xe54700;
+// nocturne usa su morado aqui (los nombres se quedan para no chocar con RustCord)
+const ORANGE: u32 = 0x8b7bff;
+const ORANGE_LIGHT: u32 = 0xb79bff;
+const ORANGE_TOP: u32 = 0x7360e6;
+const ORANGE_BOTTOM: u32 = 0x5a47c8;
 const RED_TOP: u32 = 0xec4f54;
 const RED_BOTTOM: u32 = 0xc9343a;
 const YELLOW: u32 = 0xf0b232;
@@ -1325,7 +1326,7 @@ fn draw(p: &mut Painter, view: &mut View) -> bool {
         let path_w = field.w - 46.0 - cw - 32.0;
         let shown = fit_path(p.res, &folder.path, path_w);
         p.text(&shown, path_x, field.y + 14.0, path_w, 14.5, MEDIUM, TEXT, 1.0, false);
-        p.text(change, field.x + field.w - 16.0 - cw, field.y + 14.5, cw + 2.0, 14.0, SEMIBOLD, mix(ORANGE_LIGHT, 0xffa070, hover), 1.0, false);
+        p.text(change, field.x + field.w - 16.0 - cw, field.y + 14.5, cw + 2.0, 14.0, SEMIBOLD, mix(ORANGE_LIGHT, 0xd5c4ff, hover), 1.0, false);
         targets.push((Hit::Folder, field));
         y += 48.0 + 8.0;
         if !folder.note.is_empty() {
