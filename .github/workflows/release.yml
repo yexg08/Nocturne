@@ -1,0 +1,130 @@
+# publica una version firmada cuando cambia el archivo nocturne-version
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+    paths: [nocturne-version]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  compilar:
+    name: Compilar
+    runs-on: windows-2025
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # la version propia vive aparte para no chocar con la de RustCord al mezclar
+      - name: Leer la version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content nocturne-version -Raw).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "nocturne-version debe ser como 1.0.0" }
+          gh release view "v$version" --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) { throw "la version $version ya esta publicada" }
+          $global:LASTEXITCODE = 0
+          $file = Join-Path $PWD 'Cargo.toml'
+          $text = [IO.File]::ReadAllText($file) -replace '(?m)^version = "[^"]+"', "version = `"$version`""
+          [IO.File]::WriteAllText($file, $text)
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Instalar NASM
+        run: |
+          choco install nasm --no-progress -y
+          "C:\Program Files\NASM" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Compilar el instalador
+        shell: cmd
+        run: build-installer.cmd
+
+      - name: Preparar los archivos
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $name = "NocturneSetup-$version.exe"
+          Rename-Item "dist\RustCordSetup-$version.exe" $name
+          $hash = (Get-FileHash -Algorithm SHA256 "dist\$name").Hash.ToLower()
+          Set-Content -Encoding ascii "dist\$name.sha256" "$hash  $name"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: publicar
+          path: |
+            dist/NocturneSetup-*.exe
+            dist/NocturneSetup-*.exe.sha256
+          if-no-files-found: error
+
+  # la firma va en otra maquina que no compila nada de terceros
+  publicar:
+    name: Firmar y publicar
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: publicar
+          path: dist
+
+      - name: Firmar
+        env:
+          UPDATE_KEY: ${{ secrets.NOCTURNE_UPDATE_KEY }}
+          VERSION: ${{ needs.compilar.outputs.version }}
+        run: |
+          set -euo pipefail
+          umask 077
+          seed=$(printf '%s' "$UPDATE_KEY" | tr -d '\r\n ')
+          if [[ ! "$seed" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::falta el secreto NOCTURNE_UPDATE_KEY (tools/crear-llave.ps1)"
+            exit 1
+          fi
+          key="$RUNNER_TEMP/key.der"
+          printf '302e020100300506032b657004220420%s' "$seed" | xxd -r -p > "$key"
+          # la app instalada solo acepta lo firmado con la pareja de UPDATE_KEY
+          public=$(openssl pkey -inform DER -in "$key" -pubout -outform DER | tail -c 32 | xxd -p -c 64)
+          expected=$(sed -n '/^const UPDATE_KEY/,/^];/p' apps/rustcord/src/updater.rs | grep -o '0x[0-9a-f][0-9a-f]' | sed 's/0x//' | tr -d '\n')
+          if [ "$public" != "$expected" ]; then
+            echo "::error::la llave del secreto no es la de UPDATE_KEY en updater.rs"
+            exit 1
+          fi
+          file="dist/NocturneSetup-$VERSION.exe"
+          hash=$(sha256sum "$file" | cut -d ' ' -f 1)
+          # el mismo texto que update_message en updater.rs
+          printf 'RustCordSetup %s %s' "$VERSION" "$hash" > "$RUNNER_TEMP/message"
+          openssl pkeyutl -sign -inkey "$key" -keyform DER -rawin -in "$RUNNER_TEMP/message" -out "$RUNNER_TEMP/signature"
+          openssl pkeyutl -verify -inkey "$key" -keyform DER -rawin -in "$RUNNER_TEMP/message" -sigfile "$RUNNER_TEMP/signature"
+          xxd -p -c 256 "$RUNNER_TEMP/signature" > "$file.sig"
+          rm "$key"
+
+      - name: Publicar la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.compilar.outputs.version }}
+        run: |
+          gh release create "v$VERSION" dist/NocturneSetup-* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Nocturne $VERSION" \
+            --notes "Descarga NocturneSetup-$VERSION.exe. Las copias instaladas se actualizan solas.
+
+          Basado en RustCord. Licencia PolyForm Noncommercial 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0).
+          Required Notice: Copyright (c) 2026 VRonGitHub (https://github.com/VRonGitHub/RustCord)"

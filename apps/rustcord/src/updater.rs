@@ -782,7 +782,7 @@ fn linux_folder(version: &str) -> String {
 /// the Linux archive and the macOS disk image.
 fn release_files(version: &str) -> [String; 3] {
     let suffix = if cfg!(target_arch = "aarch64") { "-arm64" } else { "" };
-    [format!("RustCordSetup-{version}{suffix}.exe"), format!("{}.tar.gz", linux_folder(version)), format!("RustCord-{version}-macos-universal.dmg")]
+    [format!("NocturneSetup-{version}{suffix}.exe"), format!("{}.tar.gz", linux_folder(version)), format!("RustCord-{version}-macos-universal.dmg")]
 }
 
 /// The release a `/releases/tag/<tag>` page is for, with every system's
@@ -1157,9 +1157,9 @@ mod tests {
         assert_eq!(r["tag_name"], "v0.4.48");
         let urls: Vec<&str> = r["assets"].as_array().unwrap().iter().filter_map(|a| a["browser_download_url"].as_str()).collect();
         let (setup, archive) = if cfg!(target_arch = "aarch64") {
-            ("RustCordSetup-0.4.48-arm64.exe", "RustCord-0.4.48-linux-aarch64.tar.gz")
+            ("NocturneSetup-0.4.48-arm64.exe", "RustCord-0.4.48-linux-aarch64.tar.gz")
         } else {
-            ("RustCordSetup-0.4.48.exe", "RustCord-0.4.48-linux-x86_64.tar.gz")
+            ("NocturneSetup-0.4.48.exe", "RustCord-0.4.48-linux-x86_64.tar.gz")
         };
         for file in [setup, archive] {
             for suffix in ["", ".sha256", ".sig"] {

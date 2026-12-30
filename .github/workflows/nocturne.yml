@@ -7,6 +7,7 @@ on:
     paths-ignore:
       - "**/*.md"
       - "bucket/**"
+      - "nocturne-version"
       - "docs/**"
       - "server/**"
       - "website/**"
@@ -40,6 +41,17 @@ jobs:
 
       - name: Revisar Cargo.lock
         run: cargo fetch --locked
+
+      # sin esto una compilacion de prueba se reemplaza sola por la ultima publicada
+      - name: Poner la version de Nocturne
+        run: |
+          if (Test-Path nocturne-version) {
+            $version = (Get-Content nocturne-version -Raw).Trim()
+            if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "nocturne-version debe ser como 1.0.0" }
+            $file = Join-Path $PWD 'Cargo.toml'
+            $text = [IO.File]::ReadAllText($file) -replace '(?m)^version = "[^"]+"', "version = `"$version`""
+            [IO.File]::WriteAllText($file, $text)
+          }
 
       - name: Compilar el instalador
         shell: cmd
