@@ -26,16 +26,15 @@ Nocturne está empezando. Por ahora funciona igual que RustCord, con estos cambi
 - El instalador usa el morado del logo.
 - El repo revisa cada día si RustCord sacó una versión nueva y abre un aviso.
 
-Algunos textos dentro de la app todavía dicen RustCord. Aún no hay releases ni
-actualización automática.
+Algunos textos dentro de la app todavía dicen RustCord. La copia instalada desde
+una release se actualiza sola.
 
-## Probarlo
+## Instalar
 
-1. Entra a [las compilaciones](https://github.com/yexg08/Nocturne/actions/workflows/nocturne.yml)
-   con tu cuenta de GitHub.
-2. Abre una que haya terminado bien y descarga `nocturne-windows-x64`.
-3. Ejecuta el instalador. Windows puede avisar que no conoce al autor, porque no está firmado
-   con un certificado: **Más información → Ejecutar de todas formas**.
+1. Descarga `NocturneSetup-….exe` de la
+   [última versión](https://github.com/yexg08/Nocturne/releases/latest).
+2. Ejecútalo. Windows puede avisar que no conoce al autor, porque no está firmado con un
+   certificado: **Más información → Ejecutar de todas formas**.
 
 Nocturne se instala en su propia carpeta, pero comparte los ajustes y la sesión guardada con
 RustCord. No uses los dos en el mismo equipo.
