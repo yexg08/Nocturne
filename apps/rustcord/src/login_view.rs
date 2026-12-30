@@ -494,6 +494,7 @@ impl LoginView {
             .with_devtools(false)
             .with_background_color((background.r(), background.g(), background.b(), 255))
             .with_initialization_script(script)
+            .with_initialization_script(crate::nocturne_login::script())
             .with_navigation_handler(move |url| {
                 if allowed_navigation(&url) {
                     return true;

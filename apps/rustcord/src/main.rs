@@ -57,6 +57,7 @@ mod file_dialog;
 mod games;
 mod live_picture;
 mod login_view;
+mod nocturne_login;
 mod captcha_view;
 #[cfg(feature = "memprof")]
 mod memprof;
