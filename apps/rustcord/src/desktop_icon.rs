@@ -137,7 +137,7 @@ mod shortcuts {
             .map(|entry| entry.path())
             .filter(|path| {
                 let name = path.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
-                name.starts_with("rustcord") && name.ends_with(".lnk")
+                name.starts_with("nocturne") && name.ends_with(".lnk")
             })
             .collect()
     }

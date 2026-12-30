@@ -208,16 +208,18 @@ mod tests {
         }
     }
 
-    /// The logo rasterises: orange face, a black eye, transparent corners.
+    /// The logo rasterises: the N, the moon, a dark tile, transparent corners.
     #[test]
     fn logo_rasterises() {
         let img = egui_extras::image::load_svg_bytes_with_size(LOGO, Some(egui::SizeHint::Size(48, 48))).unwrap();
         assert_eq!(img.size, [48, 48]);
         let at = |x: usize, y: usize| img.pixels[y * 48 + x];
         assert_eq!(at(0, 0).a(), 0);
-        let face = at(24, 12);
-        assert!(face.r() > 230 && face.g() < 100 && face.b() < 30, "{face:?}");
-        let eye = at(18, 28);
-        assert!(eye.r() < 40 && eye.g() < 40 && eye.a() > 250, "{eye:?}");
+        let letter = at(14, 25);
+        assert!(letter.b() > 220 && letter.r() > 90, "{letter:?}");
+        let moon = at(32, 12);
+        assert!(moon.r() > 230 && moon.g() > 230 && moon.b() > 230, "{moon:?}");
+        let tile = at(24, 42);
+        assert!(tile.r() < 40 && tile.g() < 40 && tile.b() < 60 && tile.a() > 250, "{tile:?}");
     }
 }

@@ -20,11 +20,12 @@ RustCord.
 
 Nocturne está empezando. Por ahora funciona igual que RustCord, con estos cambios:
 
+- Nombre e iconos propios.
 - Tiene su propia compilación de Windows (x64) en GitHub Actions.
 - No busca versiones ni mensajes del autor de RustCord.
 
-Dentro de la app todavía aparecen el nombre y el aspecto de RustCord. Aún no hay releases
-ni actualización automática.
+Algunos textos dentro de la app todavía dicen RustCord. Aún no hay releases ni
+actualización automática.
 
 ## Probarlo
 
@@ -34,7 +35,8 @@ ni actualización automática.
 3. Ejecuta el instalador. Windows puede avisar que no conoce al autor, porque no está firmado
    con un certificado: **Más información → Ejecutar de todas formas**.
 
-El instalador usa la misma carpeta que RustCord, así que no instales los dos.
+Nocturne se instala en su propia carpeta, pero comparte los ajustes y la sesión guardada con
+RustCord. No uses los dos en el mismo equipo.
 
 ## Compilarlo tú
 

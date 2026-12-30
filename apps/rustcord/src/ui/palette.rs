@@ -142,7 +142,7 @@ impl RustCord {
         }
         let layouts = self.prefs.window_layouts.iter().enumerate();
         let layouts: Vec<Entry> = layouts.map(|(i, l)| Entry { label: l.name.clone(), sub: tr("Window Layouts").to_string(), glyph: icon::TV, cmd: Cmd::Layout(i), english: "" }).collect();
-        let app = || "RustCord".to_string();
+        let app = || "Nocturne".to_string();
         add("What's New", app(), icon::STAR, Cmd::WhatsNew);
         if self.updater.is_some() {
             add("Check for Updates", app(), icon::DOWNLOAD, Cmd::CheckUpdates);

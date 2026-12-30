@@ -2205,7 +2205,7 @@ mod win {
         nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
         nid.uCallbackMessage = WM_TRAY;
         nid.hIcon = tray_icon(icon);
-        let tip = wide("RustCord");
+        let tip = wide("Nocturne");
         for (i, c) in tip.iter().take(nid.szTip.len() - 1).enumerate() {
             nid.szTip[i] = *c;
         }
@@ -2226,7 +2226,7 @@ mod win {
             AppendMenuW(menu, flags, id, w.as_ptr());
         };
         let separator = || AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
-        add(MF_STRING | MF_GRAYED, 0, "RustCord");
+        add(MF_STRING | MF_GRAYED, 0, "Nocturne");
         separator();
         add(MF_STRING, ID_OPEN, tr("Open RustCord"));
         if let Some(call) = call {

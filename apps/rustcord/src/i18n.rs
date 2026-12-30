@@ -64,7 +64,7 @@ pub fn locale() -> &'static str {
 
 /// `english` in RustCord's language (as it is, where there's no translation).
 pub fn tr(english: &str) -> &str {
-    tr_in(CURRENT.load(Ordering::Relaxed), english)
+    brand(tr_in(CURRENT.load(Ordering::Relaxed), english))
 }
 
 /// A sentence with values in it: `template` (English, with `{name}`
@@ -72,6 +72,33 @@ pub fn tr(english: &str) -> &str {
 /// placeholder replaced by its value. `trf("{n} members", &[("n", &count)])`.
 pub fn trf(template: &str, args: &[(&str, &dyn Display)]) -> String {
     trf_in(CURRENT.load(Ordering::Relaxed), template, args)
+}
+
+// nocturne cambia el nombre visible aqui para no tocar los textos originales
+// (las pruebas de RustCord siguen viendo sus textos tal cual)
+fn brand(text: &str) -> &str {
+    if cfg!(test) { text } else { branded(text) }
+}
+
+fn branded(text: &str) -> &str {
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+
+    static MADE: OnceLock<Mutex<HashMap<String, &'static str>>> = OnceLock::new();
+    if !text.contains("RustCord") {
+        return text;
+    }
+    let mut made = MADE.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(&new) = made.get(text) {
+        return new;
+    }
+    // (el tope evita que un texto escrito por otros llene la memoria)
+    if made.len() >= 2000 {
+        return text;
+    }
+    let new: &'static str = Box::leak(text.replace("RustCord", "Nocturne").into_boxed_str());
+    made.insert(text.to_owned(), new);
+    new
 }
 
 /// The pack for a Discord locale; [`ENGLISH`] for one with none. A bare
@@ -106,7 +133,8 @@ fn trf_in(lang: usize, template: &str, args: &[(&str, &dyn Display)]) -> String 
         Some(t) => t,
         None => template,
     };
-    fill(text, args)
+    // (el nombre se cambia antes de poner los valores para no tocar lo que escribio alguien)
+    fill(brand(text), args)
 }
 
 /// The translation of `english` in pack `lang`, if it has one.
@@ -256,6 +284,12 @@ mod tests {
         let i = lang_index(locale);
         assert_ne!(i, ENGLISH, "{locale} has no pack");
         i
+    }
+
+    #[test]
+    fn the_visible_name_is_nocturne() {
+        assert_eq!(branded("Quit RustCord"), "Quit Nocturne");
+        assert_eq!(branded("Rencord Plugins"), "Rencord Plugins");
     }
 
     #[test]

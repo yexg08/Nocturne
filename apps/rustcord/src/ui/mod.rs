@@ -233,7 +233,7 @@ impl RustCord {
     pub fn title_bar(&mut self, ctx: &egui::Context) {
         let t = self.theme.clone();
         let location: Option<(Option<String>, String)> = match self.screen {
-            Screen::Login => Some((None, "RustCord".into())),
+            Screen::Login => Some((None, "Nocturne".into())),
             Screen::Main if self.discover.is_some() => Some((Some("discover:".into()), crate::i18n::tr("Discover").into())),
             Screen::Main if crate::hibernate::active() => Some((None, crate::i18n::tr("Game Mode").into())),
             Screen::Main => match self.current_guild {

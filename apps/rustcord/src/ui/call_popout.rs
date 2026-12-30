@@ -168,7 +168,7 @@ impl RustCord {
         let mut keep = false;
         if active {
             let name = self.store.channels.get(&channel).and_then(|c| c.name.as_deref()).unwrap_or_default();
-            let mut builder = egui::ViewportBuilder::default().with_title(format!("{name} - RustCord")).with_decorations(true)
+            let mut builder = egui::ViewportBuilder::default().with_title(format!("{name} - Nocturne")).with_decorations(true)
                 .with_min_inner_size([640.0, 360.0]).with_inner_size([960.0, 600.0]);
             // (On Windows its class has the icon; macOS's windows have none.)
             #[cfg(target_os = "linux")]

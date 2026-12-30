@@ -280,7 +280,7 @@ fn register() {
         // of `len * 2` bytes, as REG_SZ wants.
         unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), name.as_ptr(), REG_SZ, value.as_ptr().cast(), (value.len() * 2) as u32) == 0 }
     };
-    let mut ok = write("DisplayName", "RustCord");
+    let mut ok = write("DisplayName", "Nocturne");
     // (A file of its own per icon: Windows keeps what it once read.)
     if let Some(file) = folder().map(|f| f.join(format!("app-{}.png", icon.id))) {
         if file.exists() || image::load_from_memory(icon.bytes).ok().and_then(|p| save(&file, &p, 64)).is_some() {

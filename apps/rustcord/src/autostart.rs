@@ -71,7 +71,7 @@ mod win {
     const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
     /// Task Manager's "Disabled" marks for that list, by value name.
     const APPROVED_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
-    const NAME: &str = "RustCord";
+    const NAME: &str = "Nocturne";
 
     /// The last answer of `opens_at_login`, and when it was read.
     static SEEN: Mutex<Option<(Instant, bool)>> = Mutex::new(None);

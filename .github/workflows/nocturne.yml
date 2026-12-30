@@ -45,6 +45,35 @@ jobs:
         shell: cmd
         run: build-installer.cmd
 
+      - name: Poner el nombre de Nocturne al instalador
+        run: |
+          $old = Get-Item dist\RustCordSetup-*.exe
+          $new = $old.Name -replace '^RustCordSetup', 'NocturneSetup'
+          Rename-Item $old.FullName $new
+          $hash = (Get-FileHash -Algorithm SHA256 "dist\$new").Hash.ToLower()
+          Set-Content -Encoding ascii "dist\$new.sha256" "$hash  $new"
+          Remove-Item "dist\$($old.Name).sha256"
+
+      - name: Instalar y quitar en silencio
+        run: |
+          $setup = Get-Item dist\NocturneSetup-*.exe
+          $dir = "$env:RUNNER_TEMP\Nocturne"
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Nocturne'
+          function Wait-Exit($process, $what) {
+            $null = $process.Handle
+            if (-not $process.WaitForExit(120000)) { $process.Kill(); throw "$what was still running after 2 minutes" }
+            if ($process.ExitCode -ne 0) { throw "$what failed (exit code $($process.ExitCode))" }
+          }
+          Wait-Exit (Start-Process $setup.FullName -ArgumentList '/S', '--dir', "`"$dir`"", '--no-desktop', '--no-auto-update' -PassThru) 'The silent install'
+          foreach ($file in 'rustcord.exe', 'rustcord-uninstall.exe') {
+            if (-not (Test-Path "$dir\$file")) { throw "The silent install didn't put $file in $dir" }
+          }
+          if ((Get-ItemProperty $key).DisplayName -ne 'Nocturne') { throw 'Installed apps does not list Nocturne' }
+          Wait-Exit (Start-Process "$dir\rustcord-uninstall.exe" -ArgumentList '/S' -PassThru) 'The silent uninstall'
+          for ($i = 0; $i -lt 60 -and ((Test-Path "$dir\rustcord.exe") -or (Test-Path $key)); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path "$dir\rustcord.exe") { throw "The silent uninstall left $dir\rustcord.exe" }
+          if (Test-Path $key) { throw 'The silent uninstall left the Installed apps entry' }
+
       - uses: actions/upload-artifact@v7
         with:
           name: nocturne-windows-x64

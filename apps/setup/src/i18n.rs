@@ -62,7 +62,13 @@ pub fn language() -> &'static str {
 
 /// `english` in the chosen language.
 pub fn tr(english: &'static str) -> &'static str {
-    WORDS.get().and_then(|(_, words)| words.get(english).copied()).unwrap_or(english)
+    let text = WORDS.get().and_then(|(_, words)| words.get(english).copied()).unwrap_or(english);
+    // nocturne cambia el nombre visible aqui para no tocar los textos originales
+    if cfg!(test) || !text.contains("RustCord") {
+        return text;
+    }
+    // (el instalador muestra pocas frases y se cierra al terminar)
+    Box::leak(text.replace("RustCord", "Nocturne").into_boxed_str())
 }
 
 /// `english` in the chosen language, with each `{name}` in it filled in.

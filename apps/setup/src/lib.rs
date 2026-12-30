@@ -30,7 +30,9 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, FindWindowExW, GetWindowThreadProcessId, PostMessageW, RegisterWindowMessageW, SendMessageTimeoutW, SMTO_ABORTIFHUNG, WM_CLOSE};
 
-pub const APP: &str = "RustCord";
+pub const APP: &str = "Nocturne";
+// la carpeta de datos conserva el nombre original (es la que usa la app)
+const DATA: &str = "RustCord";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const EXE: &str = "rustcord.exe";
 pub const UNINSTALLER: &str = "rustcord-uninstall.exe";
@@ -43,7 +45,7 @@ pub const DESCRIPTION: &str = "Lightweight native Discord client for Windows, Li
 /// app builds in from apps/rustcord/fonts/hanken-grotesk), packed next to the
 /// programs: `fonts/<file>` in the archive.
 pub const FONT_FILES: [&str; 4] = ["HankenGrotesk-Regular.ttf", "HankenGrotesk-Medium.ttf", "HankenGrotesk-SemiBold.ttf", "HankenGrotesk-Bold.ttf"];
-const UNINSTALL_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\RustCord";
+const UNINSTALL_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Nocturne";
 /// What the installer and RustCord both read: `AutoUpdate` (a DWORD, 0 = off;
 /// missing = on).
 const SETTINGS_KEY: &str = "Software\\RustCord";
@@ -145,11 +147,11 @@ pub fn default_dir() -> Option<PathBuf> {
 }
 
 pub fn start_menu_link() -> Option<PathBuf> {
-    known_folder(&FOLDERID_Programs).map(|p| p.join("RustCord.lnk"))
+    known_folder(&FOLDERID_Programs).map(|p| p.join("Nocturne.lnk"))
 }
 
 pub fn desktop_link() -> Option<PathBuf> {
-    known_folder(&FOLDERID_Desktop).map(|p| p.join("RustCord.lnk"))
+    known_folder(&FOLDERID_Desktop).map(|p| p.join("Nocturne.lnk"))
 }
 
 /// Which of `target`'s icons the shortcut at `link` has: the app icon picked in
@@ -181,7 +183,7 @@ pub fn create_shortcut(link: &Path, target: &Path) -> Result<(), String> {
         if let Some(dir) = target.parent() {
             sl.SetWorkingDirectory(&wide(dir)).map_err(|e| e.to_string())?;
         }
-        sl.SetDescription(&HSTRING::from("RustCord: a native Discord client")).map_err(|e| e.to_string())?;
+        sl.SetDescription(&HSTRING::from("Nocturne: a native Discord client")).map_err(|e| e.to_string())?;
         sl.SetIconLocation(&wide(target), icon).map_err(|e| e.to_string())?;
         let file: IPersistFile = sl.cast().map_err(|e| e.to_string())?;
         file.Save(&wide(link), true).map_err(|e| e.to_string())
@@ -213,7 +215,7 @@ pub fn register_uninstaller(dir: &Path, size_kb: u32) -> Result<(), String> {
     let strings = [
         ("DisplayName", APP.to_string()),
         ("DisplayVersion", VERSION.to_string()),
-        ("Publisher", "RustCord".to_string()),
+        ("Publisher", APP.to_string()),
         ("Comments", DESCRIPTION.to_string()),
         ("URLInfoAbout", WEBSITE.to_string()),
         ("HelpLink", format!("{WEBSITE}/issues")),
@@ -528,7 +530,7 @@ pub fn delete_user_data() {
     // (Read before the folders that say which accounts there are go.)
     let accounts = saved_accounts(roaming.as_deref(), local.as_deref());
     for dir in [&roaming, &local].into_iter().flatten() {
-        let _ = std::fs::remove_dir_all(dir.join(APP));
+        let _ = std::fs::remove_dir_all(dir.join(DATA));
     }
     // The logins belong to the real Windows profile: when %APPDATA% points
     // somewhere else (a sandbox, a test), they aren't this run's to delete.
@@ -555,8 +557,8 @@ pub fn delete_user_data() {
 fn saved_accounts(roaming: Option<&Path>, local: Option<&Path>) -> Vec<u64> {
     // (Where RustCord keeps its config and cache: see `config_dir` in
     // apps/rustcord/src/accounts.rs and `cache_root` in cache.rs.)
-    let config = roaming.map(|r| r.join(APP).join(APP).join("config"));
-    let cache = local.map(|l| l.join(APP).join(APP).join("cache"));
+    let config = roaming.map(|r| r.join(DATA).join(DATA).join("config"));
+    let cache = local.map(|l| l.join(DATA).join(DATA).join("cache"));
     let mut ids = Vec::new();
     if let Some(list) = config.as_ref().and_then(|c| std::fs::read_to_string(c.join("accounts.json")).ok()) {
         ids.extend(account_ids(&list));
