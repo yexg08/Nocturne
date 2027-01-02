@@ -508,6 +508,9 @@ pub struct VoicePrefs {
     /// Overlay notifications: "Messages" (a notice for each text message
     /// notification) and "Welcome" (a notice when the overlay opens).
     pub overlay_notify_messages: bool,
+    // nocturne usa otro nombre al guardar para que el aviso quede apagado
+    // tambien en quien ya lo tenia encendido
+    #[serde(rename = "overlay_welcome_notice")]
     pub overlay_notify_welcome: bool,
     /// The overlay's widgets and where they are.
     pub overlay_widgets: OverlayLayout,
@@ -588,7 +591,7 @@ impl Default for VoicePrefs {
             overlay_lock_mods: 4,
             overlay_clickable: true,
             overlay_notify_messages: true,
-            overlay_notify_welcome: true,
+            overlay_notify_welcome: false,
             overlay_widgets: OverlayLayout::default(),
             overlay_off_games: Vec::new(),
         }

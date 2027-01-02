@@ -2123,16 +2123,17 @@ impl RustCord {
                 }
             }
 
-            // What they're doing right now (Discord's popout shows the first
-            // activity: a song with its progress, a game…).
+            // What they're doing right now (a game, a song with its progress…).
+            // nocturne muestra todas y no solo la primera
             if expandable {
                 let acts = self.store.activities_of(user.id).iter().filter(|a| a.kind != 4).cloned().collect::<Vec<_>>();
-                if let Some(a) = acts.first() {
+                for (i, a) in acts.iter().take(3).enumerate() {
                     ui.add_space(10.0);
                     let top = ui.cursor().top();
                     out.listen_along |= self.activity_card(ui, t, a, user.id, true);
                     // Someone else's: React / Reply on it, as on Discord's.
-                    if !is_me && !user.bot {
+                    // (solo en la primera porque la respuesta apunta a esa)
+                    if i == 0 && !is_me && !user.bot {
                         let card = Rect::from_x_y_ranges(ui.max_rect().x_range(), top..=ui.cursor().top());
                         let fill = self.themed_surface(user.id, guild, 0x2c2d32).unwrap_or_else(|| surface_highest(&self.theme));
                         let id = egui::Id::new(("activity_bar", user.id.0, kind as u8));
